@@ -141,12 +141,21 @@ t("Jordan cannot drop to Lite with a device plan", () => {
 });
 
 // 5. Roaming
-t("Alex in Spain: Plus free days already used, 3 days costs up to $30", () => {
+t("Alex in Spain: free days used this cycle, but a 20 Dec trip is in the next cycle", () => {
   const s = login("NV-100234");
   assert.equal(runTool(s, "get_line_roaming_status", {}).free_travel_days_left, 0);
+  // This cycle (free days used): 3 days from 1 Dec costs up to $30.
+  assert.match(runTool(s, "add_travel_pass", { country: "Spain", start_date: "2026-12-01", days: 3 }).summary, /\$30\.00/);
+  // Next cycle starts 12 Dec: 2 fresh free days, so 3 days from 20 Dec costs up to $10.
   const { first, second } = confirmTwice(s, "add_travel_pass", { country: "Spain", start_date: "2026-12-20", days: 3 });
-  assert.match(first.summary, /\$30\.00/);
+  assert.match(first.summary, /2 free Plus day\(s\) used first/);
+  assert.match(first.summary, /\$10\.00/);
   assert.equal(second.status, "booked");
+});
+t("a trip across a cycle start uses the remaining free days in each cycle", () => {
+  const s = login("NV-100234");
+  // 10-13 Dec: 10 and 11 Dec in the current cycle (none free), 12 and 13 Dec in the next (both free).
+  assert.match(runTool(s, "add_travel_pass", { country: "Spain", start_date: "2026-12-10", days: 4 }).summary, /\$20\.00/);
 });
 t("Jordan: USA is included on Unlimited, Japan is $10/day", () => {
   const s = login("0400555666");

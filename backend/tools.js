@@ -32,6 +32,23 @@ function nextCycleDate(day) {
   return d.toISOString().slice(0, 10);
 }
 
+// Plus gives 2 free Travel Pass days per billing cycle. Count them per cycle the trip falls in:
+// the current cycle has travel_days_used already spent, later cycles start fresh.
+function freeTravelDays(account, line, startDate, days) {
+  const current = nextCycleDate(account.cycle_start_day);
+  const used = {};
+  let free = 0;
+  for (let i = 0; i < days; i++) {
+    const d = new Date(new Date(startDate).getTime() + i * 86400000);
+    let c = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), account.cycle_start_day));
+    if (c > d) c = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, account.cycle_start_day));
+    const key = c.toISOString().slice(0, 10);
+    if (used[key] === undefined) used[key] = key < current ? line.travel_days_used : 0;
+    if (used[key] < 2) { used[key]++; free++; }
+  }
+  return free;
+}
+
 function findAccount(phoneOrAccount) {
   const raw = String(phoneOrAccount || "").trim().toUpperCase();
   if (db[raw]) return { account: db[raw], line: db[raw].lines.find((l) => l.role === "holder") };
@@ -318,7 +335,8 @@ const H = {
     const p = pickLine(s, line_id); if (p.error) return p.error;
     const l = p.line;
     return { ok: true, line_id: l.id, roaming_enabled: l.roaming_enabled, plan: D.PLANS[l.plan].name,
-      free_travel_days_left: l.plan === "plus" ? 2 - l.travel_days_used : 0, zone1_included: l.plan === "unlimited", bookings: l.travel_bookings || [] };
+      free_travel_days_left: l.plan === "plus" ? 2 - l.travel_days_used : 0,
+      free_days_reset_on: l.plan === "plus" ? nextCycleDate(p.account.cycle_start_day) : null, zone1_included: l.plan === "unlimited", bookings: l.travel_bookings || [] };
   },
 
   get_sim_status(s, { line_id }) {
@@ -379,11 +397,13 @@ const H = {
     const zone = zoneFor(input.country), z = D.ROAMING.zones[zone], l = p.line;
     if (z.travel_pass == null) return err("not_available", "Travel Pass is not available on cruise ships or flights. Pay-as-you-go rates apply.", { payg: z.payg });
     if (l.plan === "unlimited" && zone === "1") return { ok: true, status: "not_needed", message: "Zone 1 is included on Unlimited. No Travel Pass needed." };
-    const free = l.plan === "plus" ? Math.max(0, 2 - l.travel_days_used) : 0;
+    const free = l.plan === "plus" ? freeTravelDays(p.account, l, input.start_date, input.days) : 0;
     const paidDays = Math.max(0, input.days - free);
+    const nextCycle = nextCycleDate(p.account.cycle_start_day);
     const maxCost = r2(paidDays * z.travel_pass);
     const g = confirmGate(s, "add_travel_pass", { ...input, line_id: l.id },
       `Travel Pass for ${input.country} (Zone ${zone}) on ${ending(l.msisdn)}, ${input.days} day(s) from ${input.start_date}. ` +
+      (nextCycle && l.plan === "plus" && input.start_date >= nextCycle ? `These dates are in the next billing cycle (from ${nextCycle}), when the 2 free Plus days reset. ` : "") +
       (free ? `${Math.min(free, input.days)} free Plus day(s) used first. ` : "") +
       `Up to $${maxCost.toFixed(2)} ($${z.travel_pass} per day), only charged on days you use your phone there.`);
     if (!g.done) return g.result;
