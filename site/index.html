@@ -112,6 +112,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .msg{max-width:85%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-line}
 .msg.bot{background:var(--chip);align-self:flex-start;border-bottom-left-radius:4px}
 .msg.user{background:var(--accent);color:var(--accent-ink);align-self:flex-end;border-bottom-right-radius:4px}
+.msg.typing{color:var(--muted);font-style:italic}
+.handoff{align-self:stretch;text-align:center;font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:8px}
 .msg .note{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
 .chips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 11px;font:500 13px var(--f-body);cursor:pointer}
@@ -126,7 +128,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .topics{grid-template-columns:repeat(2,minmax(0,1fr))}
   nav{display:none}
 }
-@media (prefers-reduced-motion:no-preference){.chat:not([hidden]){animation:rise .18s ease-out}@keyframes rise{from{transform:translateY(8px);opacity:.6}to{transform:none;opacity:1}}}
+@media (prefers-reduced-motion:no-preference){.chat:not([hidden]){animation:rise .18s ease-out}@keyframes rise{from{transform:translateY(8px)}to{transform:none}}}
 </style>
 
 <div class="band hero">
@@ -238,7 +240,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <footer class="band">
   <div class="wrap">
     <span>Novotel is a fictional company. This is a sample site with mock data.</span>
-    <span>Support preview, step 1 of 7</span>
+    <span>Nova demo with mock data</span>
   </div>
 </footer>
 
@@ -314,7 +316,7 @@ function botReply(key){
     if(key === "human"){ add("I'll connect you with a Novotel specialist and pass on a summary so you don't have to repeat yourself.", "bot", "Live handoff is mocked in this preview."); return; }
     const t = TOPICS[key];
     if(!t){ add("I can help with bills, charges, data, plan changes, roaming, outages, SIM or eSIM, and troubleshooting. Which one is it?", "bot"); return; }
-    add(t.reply, "bot", t.note + " Placeholder reply with sample data. The live assistant is built in step 5.");
+    add(t.reply, "bot", t.note + " Preview reply with sample data. Run the demo server to chat with the live assistant.");
   }, 350);
 }
 function classify(text){
@@ -329,16 +331,48 @@ function classify(text){
 }
 function openChat(topic){
   chat.hidden = false; launcher.setAttribute("aria-expanded","true");
-  if(topic){ add(TOPICS[topic].label, "user"); botReply(topic); }
+  if(topic) ask(TOPICS[topic].label, topic);
   $("#msg").focus();
 }
 function closeChat(){ chat.hidden = true; launcher.setAttribute("aria-expanded","false"); launcher.focus(); }
+
+// Live mode: when this page is served by the Novotel demo server, chat goes to the real agent.
+// Anywhere else (like the preview), Nova gives the scripted replies above.
+let live = false, chatId = null, busy = false;
+fetch("/api/health").then(r => r.ok ? r.json() : null).then(h => {
+  if(h && h.ok){ live = true; document.querySelector(".chat-head .who small").textContent = "Novotel assistant · live"; }
+}).catch(() => {});
+
+async function ask(text, topicKey){
+  if(busy) return;
+  add(text, "user");
+  if(!live){ botReply(topicKey || classify(text)); return; }
+  busy = true;
+  const typing = document.createElement("div");
+  typing.className = "msg bot typing"; typing.textContent = "Nova is typing…";
+  log.appendChild(typing); log.scrollTop = log.scrollHeight;
+  try{
+    const r = await fetch("/api/chat", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ chatId, message: text }) });
+    const data = await r.json();
+    if(data.chatId) chatId = data.chatId;
+    typing.remove();
+    add(data.reply || data.error || "Sorry, something went wrong. Please try again.", "bot");
+    if(data.handoff && !document.querySelector(".handoff")){
+      const h = document.createElement("div"); h.className = "handoff";
+      h.textContent = "Handed to a specialist (ticket " + data.handoff.ticket + ", about " + data.handoff.wait_minutes + " min). This demo has no live agents.";
+      log.appendChild(h); log.scrollTop = log.scrollHeight;
+    }
+  }catch(e){
+    typing.remove();
+    add("I couldn't reach Novotel just now. Please check your connection and try again.", "bot");
+  }finally{ busy = false; }
+}
 
 add("Hi, I'm Nova. I can help with your bill, data, plan, roaming, SIM, outages or a fault. What can I do for you?", "bot");
 const chips = $("#chips"), topicsEl = $("#topics");
 for(const [k,t] of Object.entries(TOPICS)){
   const b = document.createElement("button"); b.type = "button"; b.textContent = t.label;
-  b.onclick = () => { add(t.label, "user"); botReply(k); };
+  b.onclick = () => ask(t.label, k);
   chips.appendChild(b);
   const c = document.createElement("button"); c.type = "button"; c.className = "topic";
   c.innerHTML = "<strong></strong><span></span>";
@@ -354,7 +388,7 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !chat.hidde
 $("#composer").addEventListener("submit", e => {
   e.preventDefault();
   const v = $("#msg").value.trim(); if(!v) return;
-  add(v, "user"); $("#msg").value = ""; botReply(classify(v));
+  $("#msg").value = ""; ask(v);
 });
 const OUTAGES = {"4102":"Fibre outage in Riverside. Engineers on site, estimated fix 21:00 today.","4005":"Planned 5G upgrade in Harbour Point tonight, 01:00 to 05:00. 4G stays on."};
 $("#pcForm").addEventListener("submit", e => {

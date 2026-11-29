@@ -8,14 +8,41 @@ A sample support chatbot, "Nova", for Novotel, a fictional mobile and home fibre
 | 2. Knowledge base | Done | `knowledge/` |
 | 3. Mock tools | Done | `backend/tools.js`, `backend/mock-data.js` |
 | 4. System prompt and guardrails | Done | `backend/system-prompt.js`, `backend/guardrails.js` |
-| 5. Agent loop and chat UI | Next | |
-| 6. Testing | | |
+| 5. Agent loop and chat UI | Done | `backend/agent.js`, `backend/server.js`, chat widget in `site/index.html` |
+| 6. Testing | Next | |
 | 7. Staged launch | | |
 
-Run the checks (Node 18 or newer, no dependencies):
+## Run it
+
+You need Node 18 or newer and a Claude API key.
 
 ```
-cd backend
-node test-tools.js
-node test-guardrails.js
+npm install
+ANTHROPIC_API_KEY=your-key npm start
 ```
+
+Open http://localhost:3000 and click "Chat with Nova". Sign in as a sample customer (the code is always 123456):
+
+| Mobile or account | Customer | Try |
+|---|---|---|
+| 0400 111 222 / NV-100234 | Alex, account holder | "Why is my next bill higher?", "Upgrade me to Unlimited" |
+| 0400 111 999 | Riley, authorised user | "Change my plan" (should be refused) |
+| 0400 333 444 / NV-100587 | Sam, overdue, out of data | "My internet is down", "Add 10 GB", "Can I pay in parts?" |
+| 0400 555 666 / NV-100912 | Jordan, new SIM | "Activate SIM 8961000000000004471", "I'm going to Japan" |
+
+Settings (optional): `NOVA_MODEL` (default `claude-opus-5-5`), `NOVA_EFFORT` (default `medium`), `PORT` (default 3000), `NOVA_DEBUG=1` to log tool calls and token usage.
+
+When the page is opened anywhere else (for example the hosted preview), the widget falls back to scripted sample replies.
+
+## How it works
+
+- `backend/agent.js` runs the loop: it sends the conversation to Claude with the 27 tools, runs any tool calls through the guardrails, sends the results back, and repeats until Claude replies. The system prompt and tools are cached, history is kept exactly as Claude returned it, and declined requests are retried on a fallback model by the API.
+- `backend/server.js` serves the site and `POST /api/chat` (`{ chatId, message }` in, `{ chatId, reply, handoff, verified }` out). Chats are kept in memory for 30 minutes.
+
+## Tests
+
+```
+npm test
+```
+
+Runs the tool tests, guardrail tests and agent loop tests (the loop tests use a scripted stand-in for Claude, so they need no key).

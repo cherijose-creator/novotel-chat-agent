@@ -1,0 +1,25 @@
+{
+  "name": "novotel-chat-agent",
+  "version": "0.1.0",
+  "description": "Sample telecom support chatbot (Nova) for the fictional Novotel, built on Claude tool use.",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "node backend/test-tools.js && node backend/test-guardrails.js && node backend/test-agent.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cherijose-creator/novotel-chat-agent.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cherijose-creator/novotel-chat-agent/issues"
+  },
+  "homepage": "https://github.com/cherijose-creator/novotel-chat-agent#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.13.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}
