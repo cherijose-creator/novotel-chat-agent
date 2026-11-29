@@ -1,0 +1,365 @@
+<title>Novotel Mobile</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: single column marketing page, full-width colour bands, floating chat panel bottom-right */
+:root{
+  --bg:#F4F6FA; --surface:#FFFFFF; --ink:#0E1B2C; --muted:#5A6779; --line:#DCE2EB;
+  --accent:#E8483B; --accent-ink:#FFFFFF; --band:#0E1B2C; --band-ink:#EEF2F8; --band-muted:#9EABBE;
+  --ok:#1F8A5B; --warn:#B7791F; --bad:#C53030; --chip:#EAEEF5;
+  --f-display:"Sora",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1420; --surface:#132033; --ink:#E8EDF5; --muted:#98A6BA; --line:#24344B;
+  --accent:#FF6355; --accent-ink:#1A0B09; --band:#060D17; --band-ink:#E8EDF5; --band-muted:#8C9AB0;
+  --ok:#4CC38A; --warn:#E0A84A; --bad:#F2706A; --chip:#1C2B42; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1420; --surface:#132033; --ink:#E8EDF5; --muted:#98A6BA; --line:#24344B;
+  --accent:#FF6355; --accent-ink:#1A0B09; --band:#060D17; --band-ink:#E8EDF5; --band-muted:#8C9AB0;
+  --ok:#4CC38A; --warn:#E0A84A; --bad:#F2706A; --chip:#1C2B42; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 20px;font:600 15px var(--f-body);cursor:pointer;text-decoration:none}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* header + hero band */
+.band{background:var(--band);color:var(--band-ink)}
+.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px var(--f-display);letter-spacing:-.01em}
+.bars{display:flex;align-items:flex-end;gap:3px;height:18px}
+.bars i{width:4px;background:var(--accent);border-radius:1px}
+nav{display:flex;gap:22px;font-size:15px;color:var(--band-muted);flex-wrap:wrap}
+nav a{text-decoration:none}
+nav a:hover{color:var(--band-ink)}
+.hero-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;padding-block:56px 72px}
+.hero h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lede{color:var(--band-muted);font-size:18px;max-width:52ch;margin-top:18px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.status-card{background:color-mix(in srgb,var(--band-ink) 6%,transparent);border:1px solid color-mix(in srgb,var(--band-ink) 14%,transparent);border-radius:16px;padding:22px;display:grid;gap:14px}
+.status-row{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.status-row span:first-child{color:var(--band-muted)}
+.meter{height:8px;border-radius:99px;background:color-mix(in srgb,var(--band-ink) 12%,transparent);overflow:hidden}
+.meter b{display:block;height:100%;width:62%;background:var(--accent);border-radius:99px}
+.sample-tag{font-size:11px;color:var(--band-muted);border:1px dashed color-mix(in srgb,var(--band-ink) 30%,transparent);border-radius:6px;padding:2px 8px;justify-self:start}
+
+section{padding-block:64px}
+.section-head{display:grid;gap:8px;margin-bottom:28px}
+.section-head h2{font-size:clamp(26px,3vw,34px)}
+.section-head p{color:var(--muted);max-width:60ch}
+
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.plan.featured{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.plan h3{font-size:20px}
+.price{font:700 38px var(--f-display);letter-spacing:-.02em}
+.price small{font:500 14px var(--f-body);color:var(--muted)}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+.plan li{display:flex;gap:10px}
+.plan li::before{content:"";flex:none;width:6px;height:6px;margin-top:9px;border-radius:50%;background:var(--accent)}
+.plan .btn{margin-top:auto;justify-content:center}
+.pill{font-size:12px;font-weight:600;background:var(--chip);border-radius:99px;padding:3px 10px;justify-self:start;align-self:flex-start}
+
+/* roaming + status */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+.panel h3{font-size:19px;margin-bottom:14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.incident{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.incident:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;grid-row:span 2}
+.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}.dot.ok{background:var(--ok)}
+.incident small{color:var(--muted);font-size:13px}
+.postcode{display:flex;gap:8px;margin-top:16px}
+.postcode input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;font:15px var(--f-body)}
+.postcode-result{font-size:14px;margin-top:10px;color:var(--muted);min-height:1.4em}
+
+/* help topics */
+.topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.topic{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;display:grid;gap:6px}
+.topic:hover{border-color:var(--accent)}
+.topic strong{font-family:var(--f-display);font-size:16px}
+.topic span{font-size:14px;color:var(--muted)}
+
+footer{padding-block:36px;color:var(--band-muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* chat widget */
+.launcher{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:40;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:600 15px var(--f-body);padding:14px 20px;display:flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 8px 24px rgba(14,27,44,.28)}
+.chat{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:41;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 120px));background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 48px rgba(14,27,44,.3);display:flex;flex-direction:column;overflow:hidden}
+.chat-head{background:var(--band);color:var(--band-ink);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font:700 15px var(--f-display);color:var(--accent-ink)}
+.chat-head .who{flex:1;min-width:0}
+.chat-head .who b{display:block;font-family:var(--f-display);font-size:15px}
+.chat-head .who small{color:var(--band-muted);font-size:12px}
+.close{background:none;border:0;color:var(--band-ink);font-size:22px;cursor:pointer;line-height:1;padding:4px 8px}
+.log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-line}
+.msg.bot{background:var(--chip);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:var(--accent);color:var(--accent-ink);align-self:flex-end;border-bottom-right-radius:4px}
+.msg .note{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.chips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 11px;font:500 13px var(--f-body);cursor:pointer}
+.chips button:hover{border-color:var(--accent)}
+.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.composer input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 14px;font:14px var(--f-body)}
+.composer button{border:0;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:0 16px;font:600 14px var(--f-body);cursor:pointer}
+
+@media (max-width:860px){
+  .hero-grid,.two{grid-template-columns:1fr}
+  .plans{grid-template-columns:1fr}
+  .topics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav{display:none}
+}
+@media (prefers-reduced-motion:no-preference){.chat:not([hidden]){animation:rise .18s ease-out}@keyframes rise{from{transform:translateY(8px);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+
+<div class="band hero">
+  <header>
+    <div class="wrap">
+      <div class="logo"><span class="bars" aria-hidden="true"><i style="height:6px"></i><i style="height:10px"></i><i style="height:14px"></i><i style="height:18px"></i></span>Novotel</div>
+      <nav aria-label="Main">
+        <a href="#plans">Plans</a><a href="#roaming">Roaming</a><a href="#status">Network status</a><a href="#help">Help</a>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow" style="color:var(--band-muted)">5G mobile · Home fibre</p>
+      <h1>Coverage that keeps up, and help that <em>answers in seconds</em>.</h1>
+      <p class="lede">Simple plans, no surprise roaming bills, and Nova, our support assistant, ready for bills, data, SIMs and more any time of day.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#plans">Compare plans</a>
+        <button class="btn btn-ghost" type="button" data-open-chat>Chat with Nova</button>
+      </div>
+    </div>
+    <div class="status-card" aria-label="Example account snapshot">
+      <span class="sample-tag">Example account, mock data</span>
+      <div class="status-row"><span>Plan</span><b>Novotel Plus 60 GB</b></div>
+      <div class="status-row"><span>Data used this cycle</span><b class="mono">37.2 / 60 GB</b></div>
+      <div class="meter" role="img" aria-label="62 percent of data used"><b></b></div>
+      <div class="status-row"><span>Cycle resets</span><b class="mono">12 Dec</b></div>
+      <div class="status-row"><span>Next bill</span><b class="mono">$71.67 due 26 Dec</b></div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section id="plans">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Mobile plans</p>
+        <h2>Pick a plan, change it whenever you like</h2>
+        <p>Every plan includes 5G, unlimited calls and texts nationally, and Wi-Fi calling. Plan changes take effect at your next 30-day cycle.</p>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <h3>Lite</h3>
+          <div class="price">$25<small> / 30 days</small></div>
+          <ul><li>15 GB data, then 1.5 Mbps</li><li>Data rollover up to 15 GB</li><li>Roaming at standard zone rates</li></ul>
+          <button class="btn btn-ghost" type="button" data-topic="plan">Ask about Lite</button>
+        </article>
+        <article class="plan featured">
+          <span class="pill">Most popular</span>
+          <h3>Plus</h3>
+          <div class="price">$40<small> / 30 days</small></div>
+          <ul><li>60 GB data, then 3 Mbps</li><li>Data rollover up to 60 GB</li><li>2 travel days included each cycle</li></ul>
+          <button class="btn btn-primary" type="button" data-topic="plan">Ask about Plus</button>
+        </article>
+        <article class="plan">
+          <h3>Unlimited</h3>
+          <div class="price">$60<small> / 30 days</small></div>
+          <ul><li>Unlimited data, 100 GB priority</li><li>30 GB hotspot</li><li>Zone 1 roaming included</li></ul>
+          <button class="btn btn-ghost" type="button" data-topic="plan">Ask about Unlimited</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="roaming" style="padding-top:0">
+    <div class="wrap two">
+      <div class="panel">
+        <h3>Roaming rates</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Zone</th><th>Example countries</th><th>Travel Pass</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>USA, Canada, Mexico</td><td class="num">$5 / day</td></tr>
+              <tr><td>2</td><td>UK, EU, Japan, Singapore</td><td class="num">$10 / day</td></tr>
+              <tr><td>3</td><td>Rest of world</td><td class="num">$15 / day</td></tr>
+              <tr><td>Cruise</td><td>Ships and flights</td><td class="num">$2.50 / MB</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-top:12px">A Travel Pass uses your home allowance abroad for 24 hours. Without one, pay-as-you-go rates apply.</p>
+      </div>
+      <div class="panel" id="status">
+        <h3>Network status</h3>
+        <div class="incident"><span class="dot bad"></span><b>Fibre outage, Riverside (postcode 4102)</b><small>Cable damage. Engineers on site, estimated fix 21:00 today.</small></div>
+        <div class="incident"><span class="dot warn"></span><b>Slower 5G, Harbour Point (4005)</b><small>Planned upgrade 01:00 to 05:00 tonight. 4G stays available.</small></div>
+        <div class="incident"><span class="dot ok"></span><b>All other areas operating normally</b><small>Last checked a few minutes ago. Sample data.</small></div>
+        <form class="postcode" id="pcForm">
+          <label for="pc" class="eyebrow" style="position:absolute;left:-9999px">Postcode</label>
+          <input id="pc" inputmode="numeric" placeholder="Check a postcode, e.g. 4102" maxlength="4">
+          <button class="btn btn-primary" style="padding:10px 16px" type="submit">Check</button>
+        </form>
+        <p class="postcode-result" id="pcResult" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="help" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Help centre</p>
+        <h2>What do you need a hand with?</h2>
+        <p>Pick a topic to start a chat with Nova. You will need your phone number and a one-time code for anything on your account.</p>
+      </div>
+      <div class="topics" id="topics"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <span>Novotel is a fictional company. This is a sample site with mock data.</span>
+    <span>Support preview, step 1 of 7</span>
+  </div>
+</footer>
+
+<button class="launcher" type="button" id="launcher" aria-expanded="false" aria-controls="chat">
+  <span class="bars" aria-hidden="true" style="height:14px"><i style="height:5px;background:currentColor"></i><i style="height:9px;background:currentColor"></i><i style="height:14px;background:currentColor"></i></span>
+  Chat with Nova
+</button>
+
+<div class="chat" id="chat" role="dialog" aria-label="Chat with Nova" hidden>
+  <div class="chat-head">
+    <div class="avatar">N</div>
+    <div class="who"><b>Nova</b><small>Novotel assistant · preview</small></div>
+    <button class="close" type="button" id="closeChat" aria-label="Close chat">×</button>
+  </div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form class="composer" id="composer">
+    <label for="msg" style="position:absolute;left:-9999px">Message</label>
+    <input id="msg" autocomplete="off" placeholder="Ask about bills, data, roaming…">
+    <button type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+const TOPICS = {
+  bill:{label:"Check my bill",blurb:"Balance, due date, payments",
+    words:["bill","owe","due","payment","pay","statement","balance"],
+    reply:"I can show your balance, due date and last payment once you're verified.\nFor example: next bill about $71.67, due 26 Dec. Last payment $35.00 by autopay on 26 Nov.",
+    note:"Needs verification. Hands off to a person for payment arrangements or a suspended account."},
+  charge:{label:"Explain a charge",blurb:"Why your bill changed",
+    words:["charge","higher","why","prorat","fee","extra","more than"],
+    reply:"I'll break your bill into lines and compare it with last month.\nFor example: +$10.00 Zone 2 Travel Pass in Spain on 22 Nov, +$11.67 for 14 days of Lite after adding line 2.",
+    note:"Can apply a goodwill credit up to $10 once a year. Larger disputes go to a person."},
+  data:{label:"Data usage",blurb:"Usage, resets, add-ons",
+    words:["data","usage","used","gb","slow","throttl","speed"],
+    reply:"I'll show usage per line and when your allowance resets.\nFor example: 37.2 of 60 GB used, resets 12 Dec. I can add a 10 GB pack for $10 if you confirm.",
+    note:"Adding data costs money, so I'll always confirm the price first."},
+  plan:{label:"Change my plan",blurb:"Upgrade, downgrade, add a line",
+    words:["plan","upgrade","downgrade","unlimited","cheaper","switch","add a line","lite","plus"],
+    reply:"I'll list the plans you're eligible for with the price difference.\nFor example: Plus to Unlimited is +$20 per cycle, starting 12 Dec. Nothing changes until you say yes.",
+    note:"Account holder only. Changes with fees, or cancellations, go to a person."},
+  roaming:{label:"Roaming",blurb:"Travel Pass and rates abroad",
+    words:["roam","travel","abroad","overseas","country","spain","japan","trip"],
+    reply:"Tell me where you're going and I'll give you the zone and price.\nFor example: Spain is Zone 2, Travel Pass $10 per day. I can turn it on for your dates after you confirm.",
+    note:"Rates are public. Turning on a pass needs verification and confirmation."},
+  outage:{label:"Outage status",blurb:"Problems in your area",
+    words:["outage","down","no internet","area","fault","fix"],
+    reply:"Share your postcode and I'll check for incidents.\nFor example: 4102 Riverside has a fibre outage, estimated fix 21:00 today.",
+    note:"No verification needed. Outages over 24 hours go to a person for a credit."},
+  sim:{label:"SIM or eSIM activation",blurb:"New SIM, eSIM, new phone",
+    words:["sim","esim","activate","activation","new phone","iccid","not registered"],
+    reply:"I'll check your SIM status and activate it, or send an eSIM QR code to the email on your account.\nFor example: SIM ending 4471 is ready, activation takes about 5 minutes.",
+    note:"Any request to move your number to a SIM you didn't order goes straight to a person to protect you from SIM-swap fraud."},
+  trouble:{label:"Troubleshooting",blurb:"Signal, calls, texts, Wi-Fi",
+    words:["signal","drop","call","text","sms","not working","wifi","wi-fi","router","troubleshoot","help"],
+    reply:"Let's check for outages first, then your line status, then a few quick steps on your device.\nFor example: no outage near you, line active, so we'll try a network reset.",
+    note:"If the steps don't fix it, I'll book a person or a technician."}
+};
+const HUMAN = ["agent","human","person","representative","someone"];
+
+const $ = s => document.querySelector(s);
+const chat = $("#chat"), log = $("#log"), launcher = $("#launcher");
+
+function add(text, who, note){
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.textContent = text;
+  if(note){ const n = document.createElement("span"); n.className = "note"; n.textContent = note; d.appendChild(n); }
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+function botReply(key){
+  setTimeout(()=>{
+    if(key === "human"){ add("I'll connect you with a Novotel specialist and pass on a summary so you don't have to repeat yourself.", "bot", "Live handoff is mocked in this preview."); return; }
+    const t = TOPICS[key];
+    if(!t){ add("I can help with bills, charges, data, plan changes, roaming, outages, SIM or eSIM, and troubleshooting. Which one is it?", "bot"); return; }
+    add(t.reply, "bot", t.note + " Placeholder reply with sample data. The live assistant is built in step 5.");
+  }, 350);
+}
+function classify(text){
+  const s = text.toLowerCase();
+  if(HUMAN.some(w => s.includes(w))) return "human";
+  let best = null, score = 0;
+  for(const [k,t] of Object.entries(TOPICS)){
+    const n = t.words.filter(w => s.includes(w)).length;
+    if(n > score){ score = n; best = k; }
+  }
+  return best;
+}
+function openChat(topic){
+  chat.hidden = false; launcher.setAttribute("aria-expanded","true");
+  if(topic){ add(TOPICS[topic].label, "user"); botReply(topic); }
+  $("#msg").focus();
+}
+function closeChat(){ chat.hidden = true; launcher.setAttribute("aria-expanded","false"); launcher.focus(); }
+
+add("Hi, I'm Nova. I can help with your bill, data, plan, roaming, SIM, outages or a fault. What can I do for you?", "bot");
+const chips = $("#chips"), topicsEl = $("#topics");
+for(const [k,t] of Object.entries(TOPICS)){
+  const b = document.createElement("button"); b.type = "button"; b.textContent = t.label;
+  b.onclick = () => { add(t.label, "user"); botReply(k); };
+  chips.appendChild(b);
+  const c = document.createElement("button"); c.type = "button"; c.className = "topic";
+  c.innerHTML = "<strong></strong><span></span>";
+  c.querySelector("strong").textContent = t.label; c.querySelector("span").textContent = t.blurb;
+  c.onclick = () => openChat(k);
+  topicsEl.appendChild(c);
+}
+launcher.onclick = () => chat.hidden ? openChat() : closeChat();
+$("#closeChat").onclick = closeChat;
+document.querySelectorAll("[data-open-chat]").forEach(b => b.onclick = () => openChat());
+document.querySelectorAll("[data-topic]").forEach(b => b.onclick = () => openChat(b.dataset.topic));
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !chat.hidden) closeChat(); });
+$("#composer").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("#msg").value.trim(); if(!v) return;
+  add(v, "user"); $("#msg").value = ""; botReply(classify(v));
+});
+const OUTAGES = {"4102":"Fibre outage in Riverside. Engineers on site, estimated fix 21:00 today.","4005":"Planned 5G upgrade in Harbour Point tonight, 01:00 to 05:00. 4G stays on."};
+$("#pcForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("#pc").value.trim();
+  $("#pcResult").textContent = !/^\d{4}$/.test(v) ? "Enter a 4-digit postcode." : (OUTAGES[v] || "No known issues at " + v + ". Still stuck? Chat with Nova to troubleshoot.");
+});
+</script>
