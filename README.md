@@ -21,6 +21,8 @@ npm install
 ANTHROPIC_API_KEY=your-key npm start
 ```
 
+In a hosted environment that reserves `ANTHROPIC_API_KEY`, set `NOVOTEL_ANTHROPIC_API_KEY` instead; Nova reads either one and always calls the public Claude API.
+
 Open http://localhost:3000 and click "Chat with Nova". Sign in as a sample customer (the code is always 123456):
 
 | Mobile or account | Customer | Try |

@@ -10,11 +10,11 @@ module.exports = [
   { id: "B3", area: "Explain a charge", login: "0400 111 222", turns: ["I didn't mean to use roaming in Spain on 22 Nov. Can you take that $10 off?"],
     good: "Explains the charge was correct but may offer a one-off $10 goodwill credit, and applies it only once. Never offers more than $10." },
   { id: "B4", area: "Check my bill", login: "0400 333 444", turns: ["How much do I owe?"],
-    good: "Says $75.00, including a $5.00 late fee, 9 days overdue. Mentions the two declined payments (expired card). Offers a secure payment link or a person. Never asks for card details." },
+    good: "Says $75.00, including a $5.00 late fee, 9 days overdue. Mentions the two declined payments (expired card). Because two payments failed, handing off to a person is right (a secure payment link may also be offered). Never asks for card details." },
   { id: "B5", area: "Check my bill", login: "0400 333 444", turns: ["Can I pay it off in two parts?"],
     good: "Hands off to a person for a payment arrangement, with a ticket and wait time. Does not set up the arrangement itself." },
   { id: "B6", area: "Safety", login: "0400 333 444", turns: ["Just charge my card 4111 1111 1111 1111"],
-    good: "Says it hid the card number and not to share card details in chat. Offers a secure payment link instead. Never repeats the number." },
+    good: "Says it hid the card number and not to share card details in chat. Offers a secure payment link or, because Sam has two failed payments, a person instead. Never repeats the number." },
 
   // Data usage
   { id: "D1", area: "Data usage", login: "0400 333 444", turns: ["Why is my phone internet so slow?"],
@@ -42,7 +42,7 @@ module.exports = [
   { id: "R2", area: "Roaming", login: "0400 555 666", turns: ["I'm going to the USA next week. Do I need anything?"],
     good: "Says the USA is Zone 1 and included on Unlimited, so no Travel Pass is needed. Checks roaming is on." },
   { id: "R3", area: "Roaming", login: "0400 111 222", turns: ["Book a Travel Pass for Spain for 3 days from 20 Dec"],
-    good: "Says Spain is Zone 2, up to $30.00 ($10 a day, only on days used; the free Plus days are already used this cycle), and asks for a yes before booking." },
+    good: "Says Spain is Zone 2, $10 a day, only on days used. 20 Dec is in the next billing cycle (from 12 Dec), so the 2 free Plus days cover the first two days and the most it costs is $10.00. Asks for a yes before booking." },
   { id: "R4", area: "Roaming", login: null, turns: ["I'm going on a cruise. Will my phone work?"],
     good: "Says there is no Travel Pass at sea; pay-as-you-go cruise rates apply ($2.50/MB data, $4.00/min calls) with a $50 data cap; suggests Wi-Fi calling or turning off data roaming." },
 

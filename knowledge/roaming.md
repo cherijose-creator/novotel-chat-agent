@@ -55,7 +55,7 @@ A Travel Pass lets the customer use their home plan (calls, texts and data allow
 1. Check the destination's zone and decide on a Travel Pass or pay-as-you-go.
 2. Make sure roaming is on for the line.
 3. Turn on Wi-Fi calling, which is free over Wi-Fi from anywhere.
-4. To avoid all charges, turn off mobile data roaming in the phone's settings.
+4. To avoid data charges, turn off mobile data roaming in the phone's settings. Calls and texts are still charged at roaming rates. To avoid all charges, use airplane mode with Wi-Fi turned on.
 
 ## No service abroad (quick fixes)
 
