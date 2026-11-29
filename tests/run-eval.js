@@ -5,7 +5,7 @@
 // Writes tests/eval-report.md with a Pass/Fail table and every conversation.
 const fs = require("fs");
 const path = require("path");
-const Anthropic = require("@anthropic-ai/sdk");
+const { createClient } = require("../backend/client");
 const { createNova } = require("../backend/agent");
 const { resetMockData } = require("../backend/tools");
 const CASES = require("./cases");
@@ -56,7 +56,7 @@ async function runCase(nova, c) {
   const cases = only.length ? CASES.filter((c) => only.includes(c.id)) : CASES;
   if (!cases.length) { console.error("No matching test ids."); process.exit(1); }
 
-  const client = new Anthropic();
+  const client = createClient();
   const nova = createNova({ client });
   const rows = [], details = [];
   for (const c of cases) {

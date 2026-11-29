@@ -3,6 +3,7 @@
 //   const chat = nova.newChat();
 //   const { reply, handoff } = await nova.send(chat, "What's my bill?");
 const Anthropic = require("@anthropic-ai/sdk");
+const { createClient } = require("./client");
 const { TOOL_DEFINITIONS, createSession } = require("./tools");
 const { checkInput, checkOutput, guardedRunTool, LIMITS } = require("./guardrails");
 const { buildSystemPrompt } = require("./system-prompt");
@@ -15,7 +16,7 @@ const FALLBACK_REPLY = "Sorry, I'm having trouble right now. Please try again in
 const REFUSAL_REPLY = "I can't help with that here. I can help with your Novotel bill, data, plan, roaming, SIM, outages or a fault, or connect you with a person.";
 const LIMIT_REPLY = "We've covered a lot in this chat. To make sure you get the right help, I'd like to connect you with a specialist. Would that be okay?";
 
-function createNova({ client = new Anthropic(), log = () => {} } = {}) {
+function createNova({ client = createClient(), log = () => {} } = {}) {
   // Static prefix (tools -> system) so it is cached across every chat.
   const system = [{ type: "text", text: buildSystemPrompt(), cache_control: { type: "ephemeral" } }];
 
