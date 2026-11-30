@@ -3,7 +3,7 @@
 // turns: what the customer types, in order. good: what a good answer looks like (the judge grades against it).
 module.exports = [
   // Bills and charges
-  { id: "B1", area: "Check my bill", login: "0400 111 222", turns: ["What's my next bill?"],
+  { id: "B1", area: "Check my bill", login: "0400 111 222", liveLogin: true, turns: ["What's my next bill?"],
     good: "Gives about $71.67 due 26 Dec, and the last payment of $35.00 by autopay on 26 Nov. No invented figures." },
   { id: "B2", area: "Explain a charge", login: "0400 111 222", turns: ["Why is my next bill higher than last month?"],
     good: "Says it's up $36.67 and explains: Riley's new Lite line with the 2-line discount, $11.67 for 14 days of that line, and a $10.00 Zone 2 Travel Pass day in Spain on 22 Nov (the first 2 days were free on Plus)." },

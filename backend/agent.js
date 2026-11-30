@@ -8,9 +8,14 @@ const { TOOL_DEFINITIONS, createSession } = require("./tools");
 const { checkInput, checkOutput, guardedRunTool, LIMITS } = require("./guardrails");
 const { buildSystemPrompt } = require("./system-prompt");
 
-const MODEL = process.env.NOVA_MODEL || "claude-opus-5-5";
-const EFFORT = process.env.NOVA_EFFORT || "medium"; // chat replies; raise if quality needs it
+// Haiku keeps this practice demo cheap (about 40x cheaper than Opus). For the best answers set
+// NOVA_MODEL=claude-opus-5-5 and NOVA_EFFORT=medium.
+const MODEL = process.env.NOVA_MODEL || "claude-haiku-5-5";
+const EFFORT = process.env.NOVA_EFFORT || "low";
 const MAX_MODEL_CALLS_PER_TURN = 10;
+const MAX_TOKENS = Number(process.env.NOVA_MAX_TOKENS) || 16000;
+// Server-side refusal fallbacks exist for Opus and Sonnet, not Haiku.
+const USE_FALLBACKS = !/haiku/i.test(MODEL);
 
 const FALLBACK_REPLY = "Sorry, I'm having trouble right now. Please try again in a moment, or ask for a person and I'll connect you.";
 const REFUSAL_REPLY = "I can't help with that here. I can help with your Novotel bill, data, plan, roaming, SIM, outages or a fault, or connect you with a person.";
@@ -27,9 +32,9 @@ function createNova({ client = createClient(), log = () => {} } = {}) {
   async function callModel(messages) {
     return client.beta.messages.create({
       model: MODEL,
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",           // if a request is declined, the API retries it on a fallback model
+      max_tokens: MAX_TOKENS,
+      // if a request is declined, the API retries it on a fallback model
+      ...(USE_FALLBACKS ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {}),
       output_config: { effort: EFFORT },
       cache_control: { type: "ephemeral" }, // also cache the growing conversation
       system,
