@@ -8,8 +8,10 @@ const { TOOL_DEFINITIONS, createSession } = require("./tools");
 const { checkInput, checkOutput, guardedRunTool, LIMITS } = require("./guardrails");
 const { buildSystemPrompt } = require("./system-prompt");
 
-const MODEL = process.env.NOVA_MODEL || "claude-opus-5-5";
-const EFFORT = process.env.NOVA_EFFORT || "medium"; // chat replies; raise if quality needs it
+// Haiku keeps this practice demo cheap (about 40x cheaper than Opus). For the best answers set
+// NOVA_MODEL=claude-opus-5-5 and NOVA_EFFORT=medium.
+const MODEL = process.env.NOVA_MODEL || "claude-haiku-5-5";
+const EFFORT = process.env.NOVA_EFFORT || "low";
 const MAX_MODEL_CALLS_PER_TURN = 10;
 const MAX_TOKENS = Number(process.env.NOVA_MAX_TOKENS) || 16000;
 // Server-side refusal fallbacks exist for Opus and Sonnet, not Haiku.

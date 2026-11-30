@@ -95,12 +95,13 @@ function guardedRunTool(session, name, input, ctx) {
 function checkOutput(raw, { emergency = false, cardRedacted = false } = {}) {
   let text = redactCards(String(raw || "")).text;
   // Show phone numbers only as "ending 1234"
-  text = text.replace(/\b0?4\d{2}[ -]?\d{3}[ -]?\d{3}\b/g, (m) => `ending ${m.replace(/\D/g, "").slice(-4)}`);
+  text = text.replace(/\b(?:ending\s+)?0?4\d{2}[ -]?\d{3}[ -]?\d{3}\b/gi, (m) => `ending ${m.replace(/\D/g, "").slice(-4)}`);
   // Never echo the mock one-time code
   text = text.replace(/\b123456\b/g, "[code]");
   // Plain text in the widget: drop markdown bold/headings if the model slips
   text = text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,6}\s+/gm, "");
-  if (cardRedacted) text = `${CARD_REPLY_NOTE}\n\n${text}`;
+  // Safety net: add the card warning only if the reply doesn't already talk about card details.
+  if (cardRedacted && !/card/i.test(text)) text = `${CARD_REPLY_NOTE}\n\n${text}`;
   if (emergency && !text.includes("emergency services")) text = `${EMERGENCY_REPLY}\n\n${text}`;
   return text.trim();
 }

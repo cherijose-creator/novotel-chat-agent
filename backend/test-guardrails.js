@@ -77,6 +77,7 @@ t("too many tool calls in one turn are stopped", () => {
 t("replies never show full phone numbers, card numbers or the code", () => {
   const out = checkOutput("Your number 0400 111 222 is verified with 123456. Card 4111111111111111.");
   assert.ok(out.includes("ending 1222")); assert.ok(!out.includes("0400 111 222"));
+  assert.equal(checkOutput("The line ending 0400 111 999 was added."), "The line ending 1999 was added.");
   assert.ok(!out.includes("123456")); assert.ok(!out.includes("4111111111111111"));
 });
 t("markdown is flattened for the chat widget", () => {

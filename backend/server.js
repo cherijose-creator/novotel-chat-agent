@@ -1,5 +1,5 @@
 // Novotel demo server: serves the website and Nova's chat endpoint.
-//   ANTHROPIC_API_KEY=... node backend/server.js    then open http://localhost:3000
+//   npm start    then open http://localhost:3000 (asks for your API key the first time and saves it in .env)
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -65,8 +65,22 @@ function startServer({ nova = createNova({ log: (...a) => process.env.NOVA_DEBUG
   return new Promise((resolve) => server.listen(port, () => resolve(server)));
 }
 
+async function askForKey() {
+  const { apiKey, ENV_FILE } = require("./client");
+  if (apiKey()) return;
+  const rl = require("readline").createInterface({ input: process.stdin, output: process.stdout });
+  const key = (await new Promise((r) => rl.question("Paste your Anthropic API key and press Enter: ", r))).trim();
+  rl.close();
+  if (!key) { console.log("No key given, so Nova can't answer. Run npm start again when you have one."); process.exit(1); }
+  fs.appendFileSync(ENV_FILE, `ANTHROPIC_API_KEY=${key}\n`, { mode: 0o600 });
+  process.env.ANTHROPIC_API_KEY = key;
+  console.log("Saved in the .env file in this folder, so you won't be asked again.");
+}
+
 if (require.main === module) {
-  startServer().then((s) => console.log(`Novotel demo running at http://localhost:${s.address().port}`));
+  askForKey()
+    .then(() => startServer())
+    .then((s) => console.log(`Novotel demo running. Open http://localhost:${s.address().port} in your browser. Press Ctrl+C to stop.`));
 }
 
 module.exports = { startServer };

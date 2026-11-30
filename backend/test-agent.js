@@ -34,12 +34,11 @@ async function t(name, fn) { resetMockData(); try { await fn(); passed++; result
     const nova = createNova({ client: c });
     await nova.send(nova.newChat(), "hello");
     const p = c.calls[0];
-    assert.equal(p.model, "claude-opus-5-5");
+    assert.equal(p.model, "claude-haiku-5-5");
     assert.equal(p.system[0].cache_control.type, "ephemeral");
     assert.equal(p.tools.length, 27);
-    assert.equal(p.fallbacks, "default");
-    assert.deepEqual(p.betas, ["server-side-fallback-2026-07-01"]);
-    assert.equal(p.output_config.effort, "medium");
+    assert.equal(p.fallbacks, undefined); // Haiku has no server-side fallback
+    assert.equal(p.output_config.effort, "low");
     assert.equal(p.thinking, undefined);
   });
 
